@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>니케 랭킹 및 기록 (Firebase 연동)</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="top-bar">
+        <h1>🏆 니케 레이드 기록부</h1>
+        <button id="dark-toggle" class="btn-dark">🌙 다크 모드</button>
+    </div>
+
+    <div class="header-controls">
+        <div class="tabs">
+            <button class="tab-btn active" data-target="solo">솔로 레이드</button>
+            <button class="tab-btn" data-target="coop">협동 작전</button>
+            <button class="tab-btn" data-target="stat">📊 통계 및 그래프</button>
+        </div>
+        
+        <select id="acc-filter" class="acc-select">
+            <option value="all">👥 전체 계정 보기</option>
+            <option value="kenny">케니</option>
+            <option value="kinishi">키니시</option>
+            <option value="kini">키니</option>
+            <option value="kichi">키치</option>
+            <option value="kishi">키시</option>
+            <option value="kiki">키키</option>
+            <option value="kipi">키피 > 케니피</option>
+        </select>
+
+        <select id="attr-filter" class="acc-select">
+            <option value="all">⚔️ 전체 속성 보기</option>
+            <option value="작열">🔥 작열</option>
+            <option value="수냉">💧 수냉</option>
+            <option value="풍압">🌪️ 풍압</option>
+            <option value="철갑">🛡️ 철갑</option>
+            <option value="전격">⚡ 전격</option>
+        </select>
+
+        <button id="open-add-modal" class="btn-primary">➕ 새 기록 추가</button>
+    </div>
+
+    <!-- 솔로 레이드 -->
+    <div id="solo-tab" class="table-wrapper active" data-filter="all" data-attr-filter="all">
+        <table id="solo-table">
+            <thead>
+                <tr>
+                    <th>시즌/보스</th>
+                    <th class="col-acc acc-kenny">케니</th>
+                    <th class="col-acc acc-kinishi">키니시</th>
+                    <th class="col-acc acc-kini">키니</th>
+                    <th class="col-acc acc-kichi">키치</th>
+                    <th class="col-acc acc-kishi">키시</th>
+                    <th class="col-acc acc-kiki">키키</th>
+                    <th class="col-acc acc-kipi">키피 > 케니피</th>
+                    <th>약점 속성</th>
+                    <th>영어 표기</th>
+                    <th>일정</th>
+                    <th>기타 (메모)</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- 협동 작전 -->
+    <div id="coop-tab" class="table-wrapper" data-filter="all" data-attr-filter="all">
+        <table id="coop-table">
+            <thead>
+                <tr>
+                    <th>보스 / 작성일</th>
+                    <th class="col-acc acc-kenny">케니</th>
+                    <th class="col-acc acc-kinishi">키니시</th>
+                    <th class="col-acc acc-kini">키니</th>
+                    <th class="col-acc acc-kichi">키치</th>
+                    <th class="col-acc acc-kishi">키시</th>
+                    <th class="col-acc acc-kiki">키키</th>
+                    <th class="col-acc acc-kipi">키피 > 케니피</th>
+                    <th>약점 속성</th>
+                    <th>일정</th>
+                    <th>조합</th>
+                    <th>기타</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- 통계 탭 -->
+    <div id="stat-tab" class="table-wrapper" style="padding: 20px;">
+        <div id="dashboard" class="dashboard-grid">
+            <div class="dash-card">
+                <h3>👑 최고 딜량 (솔로레이드)</h3>
+                <p id="dash-max-score">-</p>
+            </div>
+            <div class="dash-card">
+                <h3>🎯 최근 5시즌 평균 상위 %</h3>
+                <p id="dash-avg-pct">-</p>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+
+    <!-- 추가/수정 모달 -->
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title">새 기록 추가</h2>
+            <form id="add-form">
+                <input type="hidden" id="f-id" value="">
+                <div class="form-row">
+                    <label>구분</label>
+                    <select id="f-type" required>
+                        <option value="solo">솔로 레이드</option>
+                        <option value="coop">협동 작전</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>시즌 및 보스명</label>
+                    <input type="text" id="f-season-boss" placeholder="예: 시즌40<br>크리스탈체임버" required>
+                </div>
+                <div class="form-row">
+                    <label>약점 속성</label>
+                    <select id="f-weakness">
+                        <option value="작열">작열</option>
+                        <option value="수냉">수냉</option>
+                        <option value="풍압">풍압</option>
+                        <option value="철갑">철갑</option>
+                        <option value="전격">전격</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>일정</label>
+                    <input type="text" id="f-date" placeholder="예: 26.06.06~04.59">
+                </div>
+                <div class="form-row">
+                    <label>영어표기 / 조합</label>
+                    <input type="text" id="f-eng-deck" placeholder="솔레: 영어이름 / 협전: 덱조합">
+                </div>
+                <div class="form-row">
+                    <label>기타 메모</label>
+                    <input type="text" id="f-note" placeholder="특이사항 입력">
+                </div>
+                
+                <hr>
+                <h3>계정별 기록 (점수 / 상위%)</h3>
+                <div class="accounts-grid">
+                    <div class="acc-row"><label>케니</label><input type="text" id="f-k1-score" placeholder="점수"><input type="text" id="f-k1-pct" placeholder="%"></div>
+                    <div class="acc-row"><label>키니시</label><input type="text" id="f-k2-score" placeholder="점수"><input type="text" id="f-k2-pct" placeholder="%"></div>
+                    <div class="acc-row"><label>키니</label><input type="text" id="f-k3-score" placeholder="점수"><input type="text" id="f-k3-pct" placeholder="%"></div>
+                    <div class="acc-row"><label>키치</label><input type="text" id="f-k4-score" placeholder="점수"><input type="text" id="f-k4-pct" placeholder="%"></div>
+                    <div class="acc-row"><label>키시</label><input type="text" id="f-k5-score" placeholder="점수"><input type="text" id="f-k5-pct" placeholder="%"></div>
+                    <div class="acc-row"><label>키키</label><input type="text" id="f-k6-score" placeholder="점수"><input type="text" id="f-k6-pct" placeholder="%"></div>
+                    <div class="acc-row"><label>키피</label><input type="text" id="f-k7-score" placeholder="점수"><input type="text" id="f-k7-pct" placeholder="%"></div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn-submit" style="flex:1;">저장하기</button>
+                    <button type="button" id="btn-delete" class="btn-danger" style="display:none; padding:12px; font-size:16px; border-radius:8px; width:100px;">삭제</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
