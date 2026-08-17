@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>니케 랭킹 및 기록 (솔로레이드 & 협동작전)</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        h1 {
+            text-align: center;
+            color: #343a40;
+            font-weight: 800;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background-color: #e9ecef;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #495057;
+        }
+
+        .tab-btn:hover {
+            background-color: #ced4da;
+        }
+
+        .tab-btn.active {
+            background-color: #4dabf7;
+            color: white;
+            box-shadow: 0 4px 6px rgba(77, 171, 247, 0.3);
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow-x: auto; /* 핵심: 모바일에서 가로 스크롤 가능하게 함 */
+            display: none;
+            padding: 15px;
+        }
+
+        .table-wrapper.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px; /* PC 환경과 유사한 너비 확보 */
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 10px 8px;
+            text-align: center;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* 계정 열 너비 고정 */
+        .col-account { width: 110px; }
+        
+        .score { font-weight: 600; color: #212529; }
+        .percent { display: block; font-size: 11px; color: #868e96; margin-top: 2px; }
+        
+        /* 약점 속성 컬러 */
+        .attr-fire { background-color: #ffc9c9; color: #e03131; font-weight: bold; } /* 작열 */
+        .attr-water { background-color: #d0ebff; color: #1971c2; font-weight: bold; } /* 수냉 */
+        .attr-wind { background-color: #d3f9d8; color: #2f9e44; font-weight: bold; } /* 풍압 */
+        .attr-iron { background-color: #ffe8cc; color: #e8590c; font-weight: bold; } /* 철갑 */
+        .attr-elec { background-color: #eebefa; color: #9c36b5; font-weight: bold; } /* 전격 */
+        
+        .note {
+            font-size: 11px;
+            color: #495057;
+            text-align: left;
+            white-space: normal;
+            min-width: 150px;
+        }
+
+        /* 팁 섹션 */
+        .guide {
+            margin-top: 30px;
+            background: #e7f5ff;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1864ab;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏆 니케 레이드 & 협동작전 기록부</h1>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('solo')">솔로 레이드</button>
+        <button class="tab-btn" onclick="switchTab('coop')">협동 작전</button>
+    </div>
+
+    <!-- 솔로 레이드 테이블 -->
+    <div id="solo-tab" class="table-wrapper active">
+        <table>
+            <thead>
+                <tr>
+                    <th>시즌/보스</th>
+                    <th class="col-account">케니</th>
+                    <th class="col-account">키니시</th>
+                    <th class="col-account">키니</th>
+                    <th class="col-account">키치</th>
+                    <th class="col-account">키시</th>
+                    <th class="col-account">키키</th>
+                    <th class="col-account">키피 > 케니피</th>
+                    <th>약점 속성</th>
+                    <th>영어 표기</th>
+                    <th>일정</th>
+                    <th>기타 (메모)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>시즌39<br></td>
+                    <td><span class="score">33,568,122,544</span><span class="percent">1.04%</span></td>
+                    <td><span class="score">31,901,627,771</span><span class="percent">1.43%</span></td>
+                    <td><span class="score">32,333,275,609</span><span class="percent">2.03%</span></td>
+                    <td><span class="score">30,043,115,372</span><span class="percent">3.51%</span></td>
+                    <td><span class="score">27,439,669,111</span><span class="percent">4.78%</span></td>
+                    <td><span class="score">24,726,031,108</span><span class="percent">7.02%</span></td>
+                    <td><span class="score">24,925,195,484</span><span class="percent">6.82%</span></td>
+                    <td class="attr-iron">철갑</td>
+                    <td></td>
+                    <td></td>
+                    <td class="note"></td>
+                </tr>
+                <tr>
+                    <td>시즌38<br>애니힐리오</td>
+                    <td><span class="score">31,587,586,724</span><span class="percent">1.44%</span></td>
+                    <td><span class="score">29,965,028,700</span><span class="percent">2.82%</span></td>
+                    <td><span class="score">27,718,757,067</span><span class="percent">4.08%</span></td>
+                    <td><span class="score">26,716,654,278</span><span class="percent">4.78%</span></td>
+                    <td><span class="score">26,739,294,659</span><span class="percent">4.71%</span></td>
+                    <td><span class="score">23,438,394,776</span><span class="percent">8.35%</span></td>
+                    <td><span class="score">23,003,055,080</span><span class="percent">8.94%</span></td>
+                    <td class="attr-wind">풍압</td>
+                    <td>Annihilio</td>
+                    <td></td>
+                    <td class="note">흑련 버그로 인해서 한번 밀려서 재오픈</td>
+                </tr>
+                <tr>
+                    <td>시즌37<br>울트라</td>
+                    <td><span class="score">37,253,697,947</span><span class="percent">0.96%</span></td>
+                    <td><span class="score">35,020,594,595</span><span class="percent">2.86%</span></td>
+                    <td><span class="score">37,135,628,311</span><span class="percent">1.02%</span></td>
+                    <td><span class="score">33,574,148,220</span><span class="percent">3.57%</span></td>
+                    <td><span class="score">31,689,222,842</span><span class="percent">4.41%</span></td>
+                    <td><span class="score">30,651,322,441</span><span class="percent">5.04%</span></td>
+                    <td><span class="score">29,162,579,999</span><span class="percent">6.17%</span></td>
+                    <td class="attr-water">수냉</td>
+                    <td>Ultra</td>
+                    <td>26.05.06~04.59</td>
+                    <td class="note">260521 로 접음</td>
+                </tr>
+                <tr>
+                    <td>시즌36<br>에고비스타</td>
+                    <td><span class="score">23,672,220,767</span><span class="percent">2.56%</span></td>
+                    <td><span class="score">03:30 에 솔레치기시작했는데...</span><span class="percent">일어나니깐</span></td>
+                    <td><span class="score">21,579,314,100</span><span class="percent">3.51%</span></td>
+                    <td><span class="score">19,170,524,974</span><span class="percent">4.02%</span></td>
+                    <td><span class="score">19,868,147,642</span><span class="percent">4.39%</span></td>
+                    <td><span class="score">16,681,971,739</span><span class="percent">7.73%</span></td>
+                    <td><span class="score">17,160,231,666</span><span class="percent">7.05%</span></td>
+                    <td class="attr-elec">전격</td>
+                    <td>Egovista</td>
+                    <td>26.04.30 12:00</td>
+                    <td class="note">출장이슈,, 핵쟁이들 잡아서 랭킹 다시 조정했다고 본거같은데 이 기록</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 협동 작전 테이블 -->
+    <div id="coop-tab" class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>보스 / 작성일</th>
+                    <th class="col-account">케니</th>
+                    <th class="col-account">키니시</th>
+                    <th class="col-account">키니</th>
+                    <th class="col-account">키치</th>
+                    <th class="col-account">키시</th>
+                    <th class="col-account">키키</th>
+                    <th class="col-account">키피 > 케니피</th>
+                    <th>약점 속성</th>
+                    <th>일정</th>
+                    <th>조합</th>
+                    <th>기타</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>게이트 키퍼</td>
+                    <td><span class="score">1,402,169,735</span><span class="percent">20.09%</span></td>
+                    <td><span class="score">1,621,390,051</span><span class="percent">14.47%</span></td>
+                    <td><span class="score">1,595,979,323</span><span class="percent">14.99%</span></td>
+                    <td><span class="score">384,145,545</span><span class="percent">48.26%</span></td>
+                    <td><span class="score">1,477,365,720</span><span class="percent">17.80%</span></td>
+                    <td><span class="score">1,758,986,458</span><span class="percent">12.16%</span></td>
+                    <td><span class="score">895,615,781</span><span class="percent">37.27%</span></td>
+                    <td class="attr-fire">작열</td>
+                    <td>26.08.14 ~ 26.08.16</td>
+                    <td>아크라라프메</td>
+                    <td class="note">해외 일정이랑 겹쳐서 제대로 못 했음</td>
+                </tr>
+                <tr>
+                    <td>알트아이젠</td>
+                    <td><span class="score">2,769,738,761</span><span class="percent">2.21%<br>네온 8.9~10억</span></td>
+                    <td><span class="score">2,589,704,624</span><span class="percent">4.79%</span></td>
+                    <td><span class="score">3,014,453,484</span><span class="percent">0.43%</span></td>
+                    <td><span class="score">2,532,775,865</span><span class="percent">4.10%</span></td>
+                    <td><span class="score">2,485,742,261</span><span class="percent">6.58%</span></td>
+                    <td><span class="score">2,615,648,480</span><span class="percent">4.37%</span></td>
+                    <td><span class="score">2,528,778,978</span><span class="percent">5.86%</span></td>
+                    <td class="attr-elec">전격</td>
+                    <td>26.07.31 ~ 26.08.02</td>
+                    <td>아크네네프</td>
+                    <td class="note"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="guide">
+        <strong>💡 서버 호스팅 가이드</strong><br>
+        1. 이 HTML 파일을 다운로드 받습니다.<br>
+        2. <b>GitHub Pages</b>를 사용할 경우: GitHub에 새 Repository를 만들고 이 파일을 `index.html`로 업로드한 뒤, Settings > Pages에서 배포하면 무료로 접속 링크가 생깁니다.<br>
+        3. <b>데이터 추가 방법</b>: 메모장이나 VSCode로 이 파일을 열어서 `<tr> ... </tr>` 태그 묶음을 복사-붙여넣기 하여 새 시즌 데이터를 추가하면 됩니다.
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            // 버튼 상태 변경
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // 테이블 표시 변경
+            document.querySelectorAll('.table-wrapper').forEach(wrapper => wrapper.classList.remove('active'));
+            document.getElementById(tabId + '-tab').classList.add('active');
+        }
+    </script>
+</body>
+</html>
