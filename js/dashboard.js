@@ -1,24 +1,22 @@
-export function updateDashboardAndChart(soloData, selectedAcc, chartInstance) {
+export function updateDashboardAndChart(soloData, activeAccounts, chartInstance) {
     let globalMaxScore = 0;
     let globalMaxSeason = "";
     let recentPcts = [];
     
-    // 대시보드 요약을 위한 기준 계정 (전체일 경우 케니 기준)
-    let dashAcc = selectedAcc === 'all' ? 'kenny' : selectedAcc;
+    if (activeAccounts.length === 0) activeAccounts = ['kenny'];
+    let dashAcc = activeAccounts[0];
 
-    // 그래프는 과거부터 최신순으로 그리기 위해 배열을 뒤집습니다.
     const chartData = [...soloData].reverse();
-    
-    const labels = chartData.map(row => row.season ? row.season.split('<br>')[0] : "시즌?");
+    const labels = chartData.map(row => {
+        let s = row.season || "";
+        if(s.includes('<br>')) s = s.split('<br>')[0];
+        return s.replace(/시즌\s*/g, '') || "?";
+    });
 
-    // 최고 딜량 및 평균 퍼센트 계산
     soloData.forEach(row => {
-        const accountsToScan = selectedAcc === 'all' ? ['kenny', 'kinishi', 'kini', 'kichi', 'kishi', 'kiki', 'kipi'] : [selectedAcc];
-        
-        accountsToScan.forEach(acc => {
+        activeAccounts.forEach(acc => {
             const accData = row[acc];
             if (accData && accData[0]) {
-                // <br> 태그로 묶인 여러 딜량이 있을 경우 분리해서 가장 높은 값을 찾음 (버그 수정)
                 const scoreParts = String(accData[0]).split(/<br\s*\/?>|\n/i);
                 let localMax = 0;
                 scoreParts.forEach(part => {
@@ -31,14 +29,21 @@ export function updateDashboardAndChart(soloData, selectedAcc, chartInstance) {
 
                 if (localMax > globalMaxScore) {
                     globalMaxScore = localMax;
-                    globalMaxSeason = row.season ? row.season.replace(/<br\s*\/?>/gi, ' ') : "";
+                    
+                    let s = row.season || "";
+                    let b = row.boss || "";
+                    if(s.includes('<br>')) {
+                        let parts = s.split('<br>');
+                        s = parts[0];
+                        b = parts[1] || "";
+                    }
+                    globalMaxSeason = `${s.replace(/시즌\s*/g, '')} ${b}`.trim();
                 }
             }
         });
 
         const dData = row[dashAcc];
         if (dData && dData[1] && recentPcts.length < 5) {
-            // 퍼센트도 <br>로 묶인 경우 가장 좋은 기록(가장 낮은 숫자) 추출
             const pctParts = String(dData[1]).split(/<br\s*\/?>|\n/i);
             let bestPct = 100;
             let found = false;
@@ -63,7 +68,6 @@ export function updateDashboardAndChart(soloData, selectedAcc, chartInstance) {
     }
     document.getElementById('dash-avg-pct').innerText = avgPct;
 
-    // 그래프 데이터셋 구성
     const accountConfigs = [
         { id: 'kenny', label: '케니', color: '#4dabf7' },
         { id: 'kinishi', label: '키니시', color: '#ff8787' },
@@ -76,7 +80,6 @@ export function updateDashboardAndChart(soloData, selectedAcc, chartInstance) {
 
     let datasets = [];
 
-    // 공통 파싱 함수: <br>로 나뉜 퍼센트 중 최고기록(최솟값) 추출
     const getBestPct = (accData) => {
         if (!accData || !accData[1]) return null;
         const pctParts = String(accData[1]).split(/<br\s*\/?>|\n/i);
@@ -93,40 +96,26 @@ export function updateDashboardAndChart(soloData, selectedAcc, chartInstance) {
         return found ? bestPct : null;
     };
 
-    if (selectedAcc === 'all') {
-        accountConfigs.forEach(acc => {
-            let dataPoints = chartData.map(row => getBestPct(row[acc.id]));
-            
-            if (dataPoints.some(d => d !== null)) {
-                datasets.push({
-                    label: acc.label,
-                    data: dataPoints,
-                    borderColor: acc.color,
-                    backgroundColor: acc.color + '33',
-                    borderWidth: 2,
-                    pointBackgroundColor: acc.color,
-                    fill: false,
-                    tension: 0.3,
-                    spanGaps: true
-                });
-            }
-        });
-    } else {
-        const acc = accountConfigs.find(a => a.id === selectedAcc) || accountConfigs[0];
-        let dataPoints = chartData.map(row => getBestPct(row[acc.id]));
+    activeAccounts.forEach(accId => {
+        const accConf = accountConfigs.find(a => a.id === accId);
+        if(!accConf) return;
 
-        datasets.push({
-            label: acc.label + ' 상위 (%)',
-            data: dataPoints,
-            borderColor: acc.color,
-            backgroundColor: acc.color + '33',
-            borderWidth: 3,
-            pointBackgroundColor: acc.color,
-            fill: true,
-            tension: 0.3,
-            spanGaps: true
-        });
-    }
+        let dataPoints = chartData.map(row => getBestPct(row[accId]));
+        
+        if (dataPoints.some(d => d !== null)) {
+            datasets.push({
+                label: accConf.label + (activeAccounts.length === 1 ? ' 상위 (%)' : ''),
+                data: dataPoints,
+                borderColor: accConf.color,
+                backgroundColor: accConf.color + '33',
+                borderWidth: activeAccounts.length === 1 ? 3 : 2,
+                pointBackgroundColor: accConf.color,
+                fill: activeAccounts.length === 1,
+                tension: 0.3,
+                spanGaps: true
+            });
+        }
+    });
 
     if (chartInstance) {
         const isDarkMode = document.body.classList.contains('dark-mode');

@@ -4,6 +4,41 @@ import { updateDashboardAndChart } from './dashboard.js';
 
 let myChart = null;
 let currentSoloData = [];
+const allAccIds = ['kenny', 'kinishi', 'kini', 'kichi', 'kishi', 'kiki', 'kipi'];
+
+const accsConfig = [
+    {id: 'kenny', name: '케니'},
+    {id: 'kinishi', name: '키니시'},
+    {id: 'kini', name: '키니'},
+    {id: 'kichi', name: '키치'},
+    {id: 'kishi', name: '키시'},
+    {id: 'kiki', name: '키키'},
+    {id: 'kipi', name: '키피'}
+];
+
+function getActiveAccounts() {
+    const actives = document.querySelectorAll('.toggle-btn.active');
+    return Array.from(actives).map(btn => btn.getAttribute('data-acc'));
+}
+
+function syncUI() {
+    const activeAccs = getActiveAccounts();
+    const wrappers = document.querySelectorAll('.table-wrapper');
+    
+    wrappers.forEach(w => {
+        allAccIds.forEach(id => {
+            w.setAttribute(`data-show-${id}`, activeAccs.includes(id) ? "true" : "false");
+        });
+        
+        if(activeAccs.length === 1) {
+            w.setAttribute('data-view-mode', 'single');
+        } else {
+            w.setAttribute('data-view-mode', 'multi');
+        }
+    });
+
+    updateDashboardAndChart(currentSoloData, activeAccs, myChart);
+}
 
 async function loadData() {
     currentSoloData = await fetchSoloData();
@@ -12,11 +47,64 @@ async function loadData() {
     const coopData = await fetchCoopData();
     renderCoopTable(coopData, openEditModal);
 
-    const accFilterVal = document.getElementById("acc-filter").value;
-    updateDashboardAndChart(currentSoloData, accFilterVal, myChart);
+    syncUI();
 }
 
 const modal = document.getElementById("add-modal");
+
+// 모달 입력창 동적 생성 함수
+function renderAccountInputs(data = {}) {
+    const container = document.getElementById('accounts-dynamic-grid');
+    container.innerHTML = '';
+    
+    accsConfig.forEach(acc => {
+        const accData = data[acc.id] || ["", "", ""];
+        
+        // 기존 데이터 호환성 (br과 개행문자 모두 스플릿)
+        const scores = String(accData[0] || "").split(/<br\s*\/?>|\n/i).map(s=>s.trim());
+        const pcts = String(accData[1] || "").split(/<br\s*\/?>|\n/i).map(s=>s.trim());
+        const memo = accData[2] || "";
+        
+        let maxLen = Math.max(1, scores.length, pcts.length);
+        
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'acc-input-group';
+        groupDiv.dataset.accKey = acc.id;
+        
+        let html = `
+            <div class="acc-input-header">
+                <label>${acc.name}</label>
+                <button type="button" class="btn-add-attempt">+ 회차 추가</button>
+            </div>
+            <div class="attempts-container">
+        `;
+        
+        for(let i=0; i<maxLen; i++) {
+            let s = scores[i] !== undefined ? scores[i] : "";
+            let p = pcts[i] !== undefined ? pcts[i] : "";
+            if(s === "-") s = "";
+            if(p === "-") p = "";
+            
+            html += `
+                <div class="attempt-row">
+                    <span class="attempt-label">${i+1}회차</span>
+                    <input type="text" class="inp-score" value="${s}" placeholder="점수 (ex: 20,000)">
+                    <input type="text" class="inp-pct" value="${p}" placeholder="% (ex: 1.5%)">
+                    ${i > 0 ? `<button type="button" class="btn-remove-attempt">❌</button>` : `<div style="width:24px;"></div>`}
+                </div>
+            `;
+        }
+        
+        html += `
+            </div>
+            <input type="text" class="inp-memo" value="${memo}" placeholder="${acc.name} 개별 메모 (선택)">
+        `;
+        
+        groupDiv.innerHTML = html;
+        container.appendChild(groupDiv);
+    });
+}
+
 
 function openEditModal(type, data) {
     document.getElementById("modal-title").innerText = "기록 수정";
@@ -28,20 +116,24 @@ function openEditModal(type, data) {
     document.getElementById("f-date").value = data.date || "";
     document.getElementById("f-note").value = data.note || "";
     
+    let sText = data.season || "";
+    let bText = data.boss || "";
+    if(sText.includes('<br>')) {
+        const parts = sText.split('<br>');
+        sText = parts[0];
+        bText = parts[1] || "";
+    }
+    document.getElementById("f-season").value = sText.replace(/시즌\s*/g, '');
+    document.getElementById("f-boss").value = bText;
+
     if(type === 'solo') {
-        document.getElementById("f-season-boss").value = data.season || "";
         document.getElementById("f-eng-deck").value = data.english || "";
     } else {
-        document.getElementById("f-season-boss").value = data.boss || "";
         document.getElementById("f-eng-deck").value = data.deck || "";
     }
     
-    const accs = ['kenny', 'kinishi', 'kini', 'kichi', 'kishi', 'kiki', 'kipi'];
-    accs.forEach((acc, idx) => {
-        const id = `k${idx+1}`;
-        document.getElementById(`f-${id}-score`).value = data[acc] ? data[acc][0] : "";
-        document.getElementById(`f-${id}-pct`).value = data[acc] ? data[acc][1] : "";
-    });
+    // 모달을 열 때마다 기존 기록 기반으로 동적으로 폼 렌더링
+    renderAccountInputs(data);
 
     document.getElementById("btn-delete").style.display = "block"; 
     modal.style.display = "block";
@@ -65,9 +157,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     darkModeBtn.onclick = () => {
         document.body.classList.toggle('dark-mode');
         localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
-        const accFilterVal = document.getElementById("acc-filter").value;
-        updateDashboardAndChart(currentSoloData, accFilterVal, myChart); 
+        syncUI();
     };
+
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+            if(getActiveAccounts().length === 0) {
+                document.querySelector('.toggle-btn[data-acc="kenny"]').classList.add('active');
+            }
+            syncUI();
+        });
+    });
+
+    let allOn = true;
+    document.getElementById('btn-toggle-all').addEventListener('click', () => {
+        allOn = !allOn;
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            if (allOn) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        if(!allOn) document.querySelector('.toggle-btn[data-acc="kenny"]').classList.add('active');
+        syncUI();
+    });
 
     await loadData();
 
@@ -80,11 +192,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById(targetTab + '-tab').classList.add('active');
             if (targetTab === 'stat' && myChart) myChart.resize();
         });
-    });
-
-    document.getElementById("acc-filter").addEventListener("change", (e) => {
-        document.querySelectorAll('.table-wrapper').forEach(w => w.setAttribute('data-filter', e.target.value));
-        updateDashboardAndChart(currentSoloData, e.target.value, myChart);
     });
 
     document.getElementById("attr-filter").addEventListener("change", (e) => {
@@ -100,10 +207,41 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById("f-type").disabled = false;
         document.getElementById("modal-title").innerText = "새 기록 추가";
         document.getElementById("btn-delete").style.display = "none";
+        
+        // 새 기록 시 빈 폼 렌더링
+        renderAccountInputs({});
         modal.style.display = "block";
     };
     spanClose.onclick = () => modal.style.display = "none";
     window.onclick = (event) => { if (event.target == modal) modal.style.display = "none"; }
+
+    // 회차 추가/삭제 이벤트 (이벤트 위임)
+    document.getElementById('accounts-dynamic-grid').addEventListener('click', (e) => {
+        if (e.target.classList.contains('btn-add-attempt')) {
+            const container = e.target.closest('.acc-input-group').querySelector('.attempts-container');
+            const rowCount = container.querySelectorAll('.attempt-row').length;
+            const newRow = document.createElement('div');
+            newRow.className = 'attempt-row';
+            newRow.innerHTML = `
+                <span class="attempt-label">${rowCount + 1}회차</span>
+                <input type="text" class="inp-score" placeholder="점수 (ex: 20,000)">
+                <input type="text" class="inp-pct" placeholder="% (ex: 1.5%)">
+                <button type="button" class="btn-remove-attempt">❌</button>
+            `;
+            container.appendChild(newRow);
+        } else if (e.target.classList.contains('btn-remove-attempt')) {
+            const row = e.target.closest('.attempt-row');
+            const container = row.parentElement;
+            row.remove();
+            
+            // 삭제 후 순번 재정렬
+            const rows = container.querySelectorAll('.attempt-row');
+            rows.forEach((r, idx) => {
+                r.querySelector('.attempt-label').innerText = `${idx + 1}회차`;
+            });
+        }
+    });
+
 
     document.getElementById("btn-delete").addEventListener("click", async () => {
         if(confirm("정말 이 기록을 삭제하시겠습니까?")) {
@@ -113,7 +251,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 데이터 저장
     document.getElementById("add-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const submitBtn = document.querySelector('.btn-submit');
@@ -122,26 +259,41 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const docId = document.getElementById("f-id").value;
         const type = document.getElementById("f-type").value;
-        const getScore = (id) => [document.getElementById(`f-${id}-score`).value, document.getElementById(`f-${id}-pct`).value];
+        
+        // 동적 입력폼에서 데이터를 수집하여 개행(엔터)으로 결합
+        const getScoreData = (accKey) => {
+            const group = document.querySelector(`.acc-input-group[data-acc-key="${accKey}"]`);
+            const scoreInps = group.querySelectorAll('.inp-score');
+            const pctInps = group.querySelectorAll('.inp-pct');
+            const memoInp = group.querySelector('.inp-memo');
+            
+            let scores = [];
+            let pcts = [];
+            
+            for(let i=0; i<scoreInps.length; i++) {
+                scores.push(scoreInps[i].value.trim());
+                pcts.push(pctInps[i].value.trim());
+            }
+            return [scores.join('\n'), pcts.join('\n'), memoInp.value.trim()];
+        };
 
         let newData = {
+            season: document.getElementById("f-season").value,
+            boss: document.getElementById("f-boss").value,
             weakness: document.getElementById("f-weakness").value,
             date: document.getElementById("f-date").value,
-            note: document.getElementById("f-note").value,
-            kenny: getScore('k1'), kinishi: getScore('k2'), kini: getScore('k3'), kichi: getScore('k4'),
-            kishi: getScore('k5'), kiki: getScore('k6'), kipi: getScore('k7')
+            note: document.getElementById("f-note").value, 
+            kenny: getScoreData('kenny'), kinishi: getScoreData('kinishi'), 
+            kini: getScoreData('kini'), kichi: getScoreData('kichi'),
+            kishi: getScoreData('kishi'), kiki: getScoreData('kiki'), kipi: getScoreData('kipi')
         };
 
         if(type === 'solo') {
-            newData.season = document.getElementById("f-season-boss").value;
             newData.english = document.getElementById("f-eng-deck").value;
-            newData.boss = "";
         } else {
-            newData.boss = document.getElementById("f-season-boss").value;
             newData.deck = document.getElementById("f-eng-deck").value;
         }
 
-        submitBtn.innerText = "데이터 저장 중...";
         if (docId) {
             await updateRecord(type, docId, newData);
         } else {
