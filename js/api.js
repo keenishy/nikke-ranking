@@ -7,10 +7,15 @@ export async function fetchSoloData() {
     snapshot.forEach((doc) => { data.push({ id: doc.id, ...doc.data() }); });
     
     data.sort((a, b) => {
-        // "시즌"이라는 글자가 아예 없거나 "시즌" 텍스트 입력이 통일되지 않았을 때를 대비해
-        // 시즌 데이터에서 오직 '숫자'만 추출하여 비교합니다.
-        const numA = parseInt(String(a.season || "").replace(/[^0-9]/g, ''), 10) || 0;
-        const numB = parseInt(String(b.season || "").replace(/[^0-9]/g, ''), 10) || 0;
+        // 기존 오류 원인: .replace(/[^0-9]/g, '') 를 사용하면 문자열 내의 모든 숫자를 합쳐버림
+        // 예: "시즌31<br>퀸001" -> "31001" -> 31,001 이 되어서 40보다 크게 인식됨.
+        // 해결: .match(/\d+/) 를 사용하여 "첫 번째로 등장하는 숫자"만 추출.
+        const matchA = String(a.season || "").match(/\d+/);
+        const matchB = String(b.season || "").match(/\d+/);
+        
+        const numA = matchA ? parseInt(matchA[0], 10) : 0;
+        const numB = matchB ? parseInt(matchB[0], 10) : 0;
+        
         return numB - numA;
     });
     return data;
