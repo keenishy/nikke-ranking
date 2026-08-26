@@ -7,10 +7,10 @@ export async function fetchSoloData() {
     snapshot.forEach((doc) => { data.push({ id: doc.id, ...doc.data() }); });
     
     data.sort((a, b) => {
-        const matchA = a.season ? a.season.match(/시즌\s*(\d+)/) : null;
-        const matchB = b.season ? b.season.match(/시즌\s*(\d+)/) : null;
-        const numA = matchA ? parseInt(matchA[1], 10) : 0;
-        const numB = matchB ? parseInt(matchB[1], 10) : 0;
+        // "시즌"이라는 글자가 아예 없거나 "시즌" 텍스트 입력이 통일되지 않았을 때를 대비해
+        // 시즌 데이터에서 오직 '숫자'만 추출하여 비교합니다.
+        const numA = parseInt(String(a.season || "").replace(/[^0-9]/g, ''), 10) || 0;
+        const numB = parseInt(String(b.season || "").replace(/[^0-9]/g, ''), 10) || 0;
         return numB - numA;
     });
     return data;

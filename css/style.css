@@ -67,18 +67,26 @@ h1 { margin: 0; font-size: 25px; font-weight: 800; }
 .acc-select { padding: 8px 12px; font-size: 15px; font-weight: bold; border: 2px solid var(--border-color); border-radius: 8px; outline: none; cursor: pointer; color: var(--text-color); background-color: var(--input-bg); }
 .acc-select:focus { border-color: #4dabf7; }
 
-.btn-primary { background-color: #40c057; color: white; border: none; padding: 10px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(64, 192, 87, 0.3); }
+.btn-primary { background-color: #40c057; color: white; border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 4px rgba(64, 192, 87, 0.3); margin: 0; display: inline-block; vertical-align: middle; }
 .btn-primary:hover { background-color: #2b8a3e; }
 .btn-danger { background-color: #fa5252; color: white; border: none; padding: 4px 8px; font-size: 13px; border-radius: 4px; cursor: pointer; }
 
 .table-wrapper { background: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: auto; flex: 1; min-height: 0; display: none; border: 1px solid var(--border-color); }
 .table-wrapper.active { display: block; }
 
+/* 🌟 중앙 정렬 강제 적용 */
 table { width: 100%; border-collapse: collapse; min-width: 1200px; font-size: 14px; }
-th, td { border: 1px solid var(--border-color); padding: 8px; text-align: center; vertical-align: middle; white-space: nowrap; color: var(--text-color); }
+th, td { 
+    border: 1px solid var(--border-color); 
+    padding: 10px 8px; 
+    text-align: center; 
+    vertical-align: middle !important;  /* 상하 중앙 정렬 강제 */
+    white-space: nowrap; 
+    color: var(--text-color); 
+}
 th { background-color: var(--th-bg); font-weight: 700; position: sticky; top: 0; z-index: 10; box-shadow: 0 1px 0px var(--border-color); }
 
-.col-acc { display: table-cell; width: 120px; }
+.col-acc { display: table-cell; width: 110px; }
 .table-wrapper[data-show-kenny="false"] .acc-kenny { display: none; }
 .table-wrapper[data-show-kinishi="false"] .acc-kinishi { display: none; }
 .table-wrapper[data-show-kini="false"] .acc-kini { display: none; }
@@ -93,13 +101,11 @@ th { background-color: var(--th-bg); font-weight: 700; position: sticky; top: 0;
 .table-wrapper[data-attr-filter="철갑"] tbody tr:not([data-attr="철갑"]) { display: none; }
 .table-wrapper[data-attr-filter="전격"] tbody tr:not([data-attr="전격"]) { display: none; }
 
-
-/* ===== 점수 및 다중 회차 렌더링 스타일 (개선됨) ===== */
+/* 점수 및 회차 리스트 레이아웃 */
 .acc-data-container { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.score-list { display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 100%; }
+.score-list { display: flex; flex-direction: column; gap: 6px; align-items: stretch; width: 100%; white-space: nowrap; }
 .score-row { display: flex; align-items: center; justify-content: center; width: 100%; }
 
-/* 다중 회차 블록 디자인 */
 .multi-score { 
     display: flex; 
     align-items: center; 
@@ -108,34 +114,24 @@ th { background-color: var(--th-bg); font-weight: 700; position: sticky; top: 0;
     padding: 6px 10px; 
     border-radius: 6px; 
     box-sizing: border-box;
+    white-space: nowrap;
 }
 body.dark-mode .multi-score { background: rgba(255,255,255,0.05); }
 
-.score-wrapper { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; overflow: hidden; }
-.attempt-badge { 
-    font-size: 11px; 
-    background: #4dabf7; 
-    color: white; 
-    padding: 2px 6px; 
-    border-radius: 12px; 
-    font-weight: 800; 
-    white-space: nowrap; 
-    flex-shrink: 0; 
-    margin-right: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-}
-
-.score { font-weight: 700; font-size: 15px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.score-wrapper { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; overflow: hidden; white-space: nowrap; }
+.attempt-badge { font-size: 11px; background: #4dabf7; color: white; padding: 2px 6px; border-radius: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0; margin-right: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.score { font-weight: 700; font-size: 15px; white-space: nowrap; }
 .percent { font-size: 12px; color: #868e96; white-space: nowrap; }
 
 .attr-icon { width: 32px; height: 32px; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1)); }
 body.dark-mode .attr-icon { filter: drop-shadow(0 2px 2px rgba(255,255,255,0.1)); }
 
-.col-acc-memo { min-width: 250px; max-width: 400px; text-align: left; padding: 10px; }
+/* 개별 메모 레이아웃 중앙 정렬 보정 */
+.col-acc-memo { min-width: 250px; max-width: 400px; padding: 10px; vertical-align: middle !important; }
 .acc-memo-item { 
     display: none; 
     font-size: 13px; 
-    margin-bottom: 6px; 
+    margin: 3px auto; /* 🌟 셀 내부 중앙 정렬 */
     padding: 8px 12px; 
     border-radius: 6px; 
     background: rgba(0,0,0,0.03); 
@@ -156,13 +152,12 @@ body.dark-mode .acc-memo-item { background: rgba(255,255,255,0.05); }
 .table-wrapper[data-show-kiki="true"] .memo-kiki { display: block; border-left: 4px solid #20c997; }
 .table-wrapper[data-show-kipi="true"] .memo-kipi { display: block; border-left: 4px solid #ff922b; }
 
-/* 싱글 뷰 레이아웃 */
 .table-wrapper[data-view-mode="single"] .col-acc { min-width: 400px; }
 .table-wrapper[data-view-mode="single"] .acc-data-container { flex-direction: row; justify-content: flex-start; align-items: center; gap: 15px; padding: 5px 10px; }
 .table-wrapper[data-view-mode="single"] .score-list { width: auto; align-items: flex-start; }
 .table-wrapper[data-view-mode="single"] .score-wrapper { align-items: flex-start; flex-direction: row; gap: 8px; }
+.table-wrapper[data-view-mode="single"] .acc-memo { flex: 1; text-align: left; font-size: 14px; padding: 8px 12px; margin-top: 0; }
 
-/* 모달 및 동적 입력 폼 스타일 */
 .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); }
 .modal-content { background-color: var(--card-bg); margin: 3% auto; padding: 25px 35px; border-radius: 12px; width: 90%; max-width: 650px; box-shadow: 0 5px 25px rgba(0,0,0,0.5); max-height: 85vh; overflow-y: auto; color: var(--text-color); border: 1px solid var(--border-color); }
 .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
@@ -173,7 +168,6 @@ body.dark-mode .acc-memo-item { background: rgba(255,255,255,0.05); }
 
 .accounts-grid { display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; }
 
-/* 모달 계정별 그룹 스타일 */
 .acc-input-group { border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; background: var(--th-bg); }
 .acc-input-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .acc-input-header label { font-weight: 800; font-size: 16px; margin: 0; color: var(--text-color); }

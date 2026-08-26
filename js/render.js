@@ -46,7 +46,6 @@ function formatScore(arr) {
             let s = scores[i] || "";
             let p = pcts[i] || "";
             
-            // 데이터가 아예 없는 줄은 표시 안 함
             if (s === "" && p === "") continue;
             if (s === "") s = "-";
 
@@ -103,7 +102,7 @@ export function renderSoloTable(data, editCallback) {
         return `
         <tr data-attr="${row.weakness}">
             <td style="font-weight:bold;">${sText}</td>
-            <td>${bText}</td>
+            <td style="white-space: pre-wrap;">${bText}</td>
             <td class="col-acc acc-kenny">${formatScore(row.kenny)}</td>
             <td class="col-acc acc-kinishi">${formatScore(row.kinishi)}</td>
             <td class="col-acc acc-kini">${formatScore(row.kini)}</td>
@@ -113,10 +112,10 @@ export function renderSoloTable(data, editCallback) {
             <td class="col-acc acc-kipi">${formatScore(row.kipi)}</td>
             <td>${formatAttr(row.weakness)}</td>
             <td><button class="btn-primary btn-edit" data-id="${row.id}" data-type="solo">수정</button></td>
-            <td class="note">${row.note || ''}</td>
+            <td style="white-space: pre-wrap;">${row.english || ''}</td>
+            <td class="note" style="white-space: pre-wrap;">${row.note || ''}</td>
             <td class="col-acc-memo">${formatAccMemos(row)}</td>
-            <td>${row.english || ''}</td>
-            <td>${row.date || ''}</td>
+            <td style="white-space: pre-wrap;">${row.date || ''}</td>
         </tr>
     `}).join('');
     attachEditEvents(data, editCallback);
@@ -138,7 +137,7 @@ export function renderCoopTable(data, editCallback) {
         return `
         <tr data-attr="${row.weakness}">
             <td style="font-weight:bold;">${sText}</td>
-            <td>${bText}</td>
+            <td style="white-space: pre-wrap;">${bText}</td>
             <td class="col-acc acc-kenny">${formatScore(row.kenny)}</td>
             <td class="col-acc acc-kinishi">${formatScore(row.kinishi)}</td>
             <td class="col-acc acc-kini">${formatScore(row.kini)}</td>
@@ -148,10 +147,10 @@ export function renderCoopTable(data, editCallback) {
             <td class="col-acc acc-kipi">${formatScore(row.kipi)}</td>
             <td>${formatAttr(row.weakness)}</td>
             <td><button class="btn-primary btn-edit" data-id="${row.id}" data-type="coop">수정</button></td>
-            <td class="note">${row.note || ''}</td>
+            <td style="white-space: pre-wrap;">${row.deck || ''}</td>
+            <td class="note" style="white-space: pre-wrap;">${row.note || ''}</td>
             <td class="col-acc-memo">${formatAccMemos(row)}</td>
-            <td>${row.deck || ''}</td>
-            <td>${row.date || ''}</td>
+            <td style="white-space: pre-wrap;">${row.date || ''}</td>
         </tr>
     `}).join('');
     attachEditEvents(data, editCallback);
